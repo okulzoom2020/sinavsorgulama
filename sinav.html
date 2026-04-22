@@ -1,0 +1,91 @@
+<style>
+    .sorgu-kapsayici { 
+        font-family: Arial, sans-serif; 
+        max-width: 450px; 
+        margin: 20px auto; 
+        padding: 25px; 
+        border: 1px solid #ddd; 
+        border-radius: 10px; 
+        text-align: center;
+        background-color: #ffffff;
+    }
+    .sorgu-input { 
+        width: 100%; 
+        padding: 12px; 
+        margin: 15px 0; 
+        border: 1px solid #ccc; 
+        border-radius: 5px; 
+        box-sizing: border-box;
+        font-size: 16px;
+    }
+    .sorgu-buton { 
+        background-color: #004a8e; 
+        color: white; 
+        width: 100%;
+        padding: 12px; 
+        border: none; 
+        border-radius: 5px; 
+        cursor: pointer; 
+        font-size: 16px;
+    }
+    .sorgu-buton:hover { background-color: #003366; }
+    #sonuc { margin-top: 20px; padding: 15px; display: none; border-radius: 5px; }
+    .basarili { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .hata { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .belge-link { 
+        display: inline-block; 
+        margin-top: 10px; 
+        padding: 10px 15px; 
+        background: #28a745; 
+        color: white !important; 
+        text-decoration: none; 
+        border-radius: 5px;
+        font-weight: bold;
+    }
+</style>
+
+<div class="sorgu-kapsayici">
+    <h3 style="color: #004a8e;">Sınav Giriş Belgesi Sorgulama</h3>
+    <p>TC Kimlik Numaranızı girerek belgenize ulaşabilirsiniz.</p>
+    
+    <input type="text" id="tcInput" class="sorgu-input" placeholder="11 Haneli TC No" maxlength="11">
+    <button onclick="sorgula()" class="sorgu-buton">Sorgula</button>
+
+    <div id="sonuc"></div>
+</div>
+
+<script>
+function sorgula() {
+    const tc = document.getElementById('tcInput').value;
+    const sonucDiv = document.getElementById('sonuc');
+    
+    if (tc.length !== 3 || isNaN(tc)) {
+        alert("Lütfen 11 haneli geçerli bir TC numarası giriniz.");
+        return;
+    }
+
+    sonucDiv.style.display = "block";
+    sonucDiv.innerHTML = "Sorgulanıyor, lütfen bekleyiniz...";
+    sonucDiv.className = "";
+
+    // DİKKAT: Alttaki tırnak içine kendi Apps Script URL'nizi yapıştırın
+    const scriptURL = "https://script.google.com/macros/s/AKfycbwy6G9LYJXvC20ylhAIp8TxGVGuSa1i16u2z43iPAY3A3QMYQ8gosWSvbV_nuZ6Yn6lpw/exec?tc=" + tc;
+
+    fetch(scriptURL)
+    .then(response => response.json())
+    .then(data => {
+        if (data.durum === "başarılı") {
+            sonucDiv.className = "basarili";
+            sonucDiv.innerHTML = "<strong>Bilgi Bulundu:</strong> " + data.adSoyad + "<br>" +
+                "<a href='" + data.link + "' target='_blank' class='belge-link'>Giriş Belgesini İndir</a>";
+        } else {
+            sonucDiv.className = "hata";
+            sonucDiv.innerHTML = "Belge bulunamadı. Lütfen TC numaranızı kontrol ediniz.";
+        }
+    })
+    .catch(error => {
+        sonucDiv.className = "hata";
+        sonucDiv.innerHTML = "Sistem şu an meşgul. Lütfen az sonra tekrar deneyiniz.";
+    });
+}
+</script>
